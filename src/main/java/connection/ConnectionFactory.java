@@ -3,23 +3,72 @@ package connection;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 
-public class ConnectionFactory
-{
-    // Altere 'nome_do_banco' e 'sua_senha' conforme a configuração do PostgreSQL de vocês
-    private static final String URL = "jdbc:postgresql://localhost:5432/nome_do_banco";
-    private static final String USER = "postgres";
-    private static final String PASSWORD = "sua_senha";
+public class ConnectionFactory {
 
-    public static Connection getConnection() throws SQLException
-    {
-        try
-        {
-            return DriverManager.getConnection(URL, USER, PASSWORD);
+    private static final String URL_PADRAO = "jdbc:postgresql://localhost:5432/apisens";
+    private static final String USUARIO_PADRAO = "postgres";
+    private static final String SENHA_PADRAO = "postgres";
+
+    public static Connection getConnection() throws SQLException {
+        String url = System.getenv("DB_URL");
+        String usuario = System.getenv("DB_USER");
+        String senha = System.getenv("DB_PASSWORD");
+
+        if (url == null || url.isBlank()) {
+            url = URL_PADRAO;
         }
-        catch (SQLException e)
-        {
+        if (usuario == null || usuario.isBlank()) {
+            usuario = USUARIO_PADRAO;
+        }
+        if (senha == null || senha.isBlank()) {
+            senha = SENHA_PADRAO;
+        }
+
+        try {
+            return DriverManager.getConnection(url, usuario, senha);
+        } catch (SQLException e) {
             throw new SQLException("Erro ao conectar com o PostgreSQL: " + e.getMessage(), e);
+        }
+    }
+
+    public static void inicializarBanco() {
+        String sqlColmeias = """
+                CREATE TABLE IF NOT EXISTS colmeias (
+                    id SERIAL PRIMARY KEY,
+                    identificacao VARCHAR(100) NOT NULL,
+                    especie_abelha VARCHAR(100),
+                    status VARCHAR(30)
+                )
+                """;
+
+        String sqlRegistros = """
+                CREATE TABLE IF NOT EXISTS registros_temperatura (
+                    id SERIAL PRIMARY KEY,
+                    colmeia_id INT NOT NULL,
+                    temperatura DOUBLE PRECISION NOT NULL,
+                    umidade DOUBLE PRECISION NOT NULL,
+                    responsavel VARCHAR(100),
+                    data_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                    observacao TEXT,
+                    CONSTRAINT fk_registros_colmeia
+                        FOREIGN KEY (colmeia_id)
+                        REFERENCES colmeias (id)
+                        ON DELETE CASCADE,
+                    CONSTRAINT chk_temperatura_faixa
+                        CHECK (temperatura BETWEEN -20.0 AND 70.0),
+                    CONSTRAINT chk_umidade_faixa
+                        CHECK (umidade BETWEEN 0.0 AND 100.0)
+                )
+                """;
+
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.execute(sqlColmeias);
+            stmt.execute(sqlRegistros);
+        } catch (SQLException e) {
+            System.err.println("Aviso ao inicializar tabelas: " + e.getMessage());
         }
     }
 }
