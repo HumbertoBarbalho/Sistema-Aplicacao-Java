@@ -12,7 +12,8 @@ import java.awt.*;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-public class TelaPrincipal extends JFrame {
+public class TelaPrincipal extends JFrame
+{
 
     private final Color VERDE_ESCURO = new Color(23, 75, 55);
     private final Color DOURADO = new Color(225, 185, 75);
@@ -72,7 +73,7 @@ public class TelaPrincipal extends JFrame {
     private JPanel criarMenuLateral() {
         JPanel menu = new JPanel();
         menu.setBackground(VERDE_ESCURO);
-        menu.setPreferredSize(new Dimension(230, 680));
+        menu.setPreferredSize(new Dimension(260, 680));
         menu.setLayout(new BoxLayout(menu, BoxLayout.Y_AXIS));
 
         JLabel titulo = new JLabel("MonitoriaMELaço");
@@ -97,13 +98,14 @@ public class TelaPrincipal extends JFrame {
         botao.setForeground(BRANCO);
         botao.setBackground(VERDE_ESCURO);
         botao.setAlignmentX(Component.CENTER_ALIGNMENT);
-        botao.setMaximumSize(new Dimension(205, 45));
+        botao.setMaximumSize(new Dimension(245, 45));
         botao.setFocusPainted(false);
         botao.setBorderPainted(false);
         botao.setContentAreaFilled(false);
         botao.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        botao.addActionListener(e -> {
+        botao.addActionListener(e ->
+        {
             carregarDadosIniciais();
             cardLayout.show(painelConteudo, tela);
         });
@@ -111,7 +113,8 @@ public class TelaPrincipal extends JFrame {
         return botao;
     }
 
-    private JPanel criarTelaInicio() {
+    private JPanel criarTelaInicio()
+    {
         JPanel painel = new JPanel(new BorderLayout());
         painel.setBackground(FUNDO);
 
@@ -125,13 +128,14 @@ public class TelaPrincipal extends JFrame {
         centro.setBackground(FUNDO);
         centro.setBorder(BorderFactory.createEmptyBorder(25, 35, 35, 35));
 
-        JLabel descricao = new JLabel(
+        JLabel descricao = new JLabel
+                (
                 "<html><div style='text-align:center;'>"
                         + "Sistema de monitoramento apícola integrado ao PostgreSQL.<br>"
                         + "Gerencie colmeias e acompanhe temperatura e umidade em tempo real."
                         + "</div></html>",
-                SwingConstants.CENTER
-        );
+                        SwingConstants.CENTER
+                );
         descricao.setFont(new Font("Arial", Font.PLAIN, 19));
         descricao.setForeground(VERDE_ESCURO);
 
@@ -234,7 +238,8 @@ public class TelaPrincipal extends JFrame {
             }
         });
 
-        btnAtualizar.addActionListener(e -> {
+        btnAtualizar.addActionListener(e ->
+        {
             int row = tabelaColmeias.getSelectedRow();
             if (row < 0) {
                 JOptionPane.showMessageDialog(this, "Selecione uma colmeia na tabela para atualizar.");
@@ -250,14 +255,18 @@ public class TelaPrincipal extends JFrame {
                 limparFormColmeia();
                 carregarDadosIniciais();
                 JOptionPane.showMessageDialog(this, "Colmeia atualizada!");
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 mostrarErro(ex);
             }
         });
 
-        btnExcluir.addActionListener(e -> {
+        btnExcluir.addActionListener(e ->
+        {
             int row = tabelaColmeias.getSelectedRow();
-            if (row < 0) {
+            if (row < 0)
+            {
                 JOptionPane.showMessageDialog(this, "Selecione uma colmeia na tabela para excluir.");
                 return;
             }
@@ -270,7 +279,9 @@ public class TelaPrincipal extends JFrame {
                     colmeiaDAO.excluir(id);
                     limparFormColmeia();
                     carregarDadosIniciais();
-                } catch (Exception ex) {
+                }
+                catch (Exception ex)
+                {
                     mostrarErro(ex);
                 }
             }
@@ -285,7 +296,8 @@ public class TelaPrincipal extends JFrame {
         return painel;
     }
 
-    private JPanel criarTelaRegistros() {
+    private JPanel criarTelaRegistros()
+    {
         JPanel painel = new JPanel(new BorderLayout(15, 15));
         painel.setBackground(FUNDO);
         painel.setBorder(BorderFactory.createEmptyBorder(25, 25, 25, 25));
